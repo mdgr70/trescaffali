@@ -1,0 +1,187 @@
+:root {
+  --muro: #dce7e4;
+  --carta: #f7faf9;
+  --inchiostro: #13211f;
+  --tenue: #51635f;
+  --filo: #bccbc7;
+  --libri: #1f4fd8;
+  --dischi: #d8361b;
+  --film: #0e7a53;
+  --sez: var(--inchiostro);
+  --margine: clamp(16px, 4vw, 56px);
+  --cm: 7.4px;                      /* scala dei dorsi: un centimetro vero */
+  color-scheme: light;
+}
+[data-sezione="libri"]  { --sez: var(--libri); }
+[data-sezione="dischi"] { --sez: var(--dischi); }
+[data-sezione="film"]   { --sez: var(--film); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--muro); color: var(--inchiostro);
+  font: 400 1rem/1.55 Archivo, "Helvetica Neue", Arial, sans-serif;
+}
+body[data-sezione] { background: var(--carta); }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+main:focus { outline: 0; }
+.salta { position: absolute; left: -999px; }
+.salta:focus { left: 12px; top: 12px; z-index: 9; background: #fff; padding: 8px 14px; }
+
+/* ---------- testata ---------- */
+.testata {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap;
+  padding: 18px var(--margine);
+}
+.testata .nome { font-weight: 800; font-stretch: 112%; font-size: 1.15rem; text-decoration: none; }
+.testata nav { display: flex; gap: 22px; }
+.testata nav a { text-decoration: none; padding: 4px 0; border-bottom: 3px solid transparent; }
+.testata nav a:hover { border-color: currentColor; }
+.testata nav a[aria-current] { font-weight: 700; border-color: currentColor; }
+body[data-sezione] .testata { background: var(--sez); color: #fff; }
+body[data-sezione] .testata :focus-visible { outline-color: #fff; }
+
+/* ---------- homepage: tre scaffali ---------- */
+body:not([data-sezione]) .testata { display: none; }      /* in homepage il nome e' gia' il titolo, e le sezioni sono gli scaffali */
+.apertura { padding: clamp(22px, 4vh, 44px) var(--margine) 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 48px; }
+.apertura h1 {
+  margin: 0; font-weight: 800; font-stretch: 118%; line-height: .98; letter-spacing: -.025em;
+  font-size: clamp(2.6rem, 7.4vw, 6rem);
+}
+.apertura p { margin: 0 0 6px; max-width: 34ch; font-size: 1.1rem; color: var(--tenue); }
+
+.scaffale { display: grid; grid-template-columns: clamp(190px, 21vw, 300px) minmax(0, 1fr); align-items: end; margin-top: 26px; }
+.scaffale .cartello { padding: 0 20px 0 var(--margine); text-decoration: none; color: var(--sez); display: block; }
+.scaffale .cartello h2 { margin: 0; font-size: clamp(2.1rem, 4vw, 3.3rem); font-weight: 800; font-stretch: 108%; line-height: 1; letter-spacing: -.02em; }
+.scaffale .cartello span { display: block; margin-top: 8px; color: var(--inchiostro); }
+.scaffale .cartello i { font-style: normal; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.scaffale .cartello:hover i { text-decoration-thickness: 4px; }
+
+.ripiano {
+  display: flex; align-items: flex-end; gap: 1px; min-height: calc(var(--alto) * var(--cm) + 26px);
+  padding: 26px 24px 0 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.ripiano::-webkit-scrollbar { display: none; }
+.asse { grid-column: 1 / -1; height: 12px; background: var(--sez); box-shadow: 0 14px 16px -12px rgba(19,33,31,.45); }
+
+.dorso {
+  flex: none; width: var(--l); height: var(--h); background: var(--c); color: var(--t);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  writing-mode: vertical-rl; padding: 8px 0; overflow: hidden; white-space: nowrap; text-decoration: none;
+  font-stretch: 68%; line-height: 1; box-shadow: inset 1px 0 rgba(255,255,255,.22), inset -1px 0 rgba(0,0,0,.2);
+  transition: transform .18s ease-out;
+}
+.dorso b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; min-height: 0; flex: 0 1 auto; }
+.dorso small { font-size: .84em; opacity: .85; overflow: hidden; text-overflow: ellipsis; min-height: 0; flex: 0 1 auto; max-height: 45%; }
+.dorso:hover, .dorso:focus-visible { transform: translateY(-16px); }
+.di-libri { transform: rotate(180deg); font-size: 13px; }          /* i dorsi italiani si leggono dal basso */
+.di-libri:hover, .di-libri:focus-visible { transform: rotate(180deg) translateY(16px); }
+.di-dischi { font-size: 10px; gap: 14px; justify-content: flex-start; }
+.di-film { font-size: 11px; border-top: 7px solid var(--f); padding-top: 6px; }
+.fondo { padding: 40px var(--margine) 32px; color: var(--tenue); font-size: .88rem; }
+
+/* ---------- elenco ---------- */
+.banda { background: var(--sez); color: #fff; margin-top: -1px; padding: clamp(14px, 2vw, 28px) var(--margine) 26px; }
+.banda :focus-visible { outline-color: #fff; }
+.banda h1 { margin: 0; font-weight: 800; font-stretch: 118%; font-size: clamp(3rem, 11vw, 8.5rem); line-height: .86; letter-spacing: -.035em; }
+.cerca { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+.cerca input {
+  flex: 1 1 280px; min-width: 0; max-width: 640px; background: #fff; color: var(--inchiostro); border: 0; border-radius: 3px;
+  padding: 13px 16px; font-size: 1.08rem;
+}
+.cerca button { background: transparent; color: #fff; border: 2px solid #fff; border-radius: 3px; padding: 10px 18px; font-weight: 600; cursor: pointer; }
+.cerca button:hover { background: #fff; color: var(--sez); }
+.filtri { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 18px var(--margine); border-bottom: 1px solid var(--filo); }
+.filtri .quanti { margin-right: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.filtri label { color: var(--tenue); }
+.filtri select { margin-left: 6px; max-width: 200px; padding: 7px 8px; background: #fff; color: var(--inchiostro); border: 1px solid var(--filo); border-radius: 3px; }
+.tipi { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.tipi button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 5px 0; cursor: pointer; color: var(--tenue); }
+.tipi button[aria-pressed="true"] { color: var(--inchiostro); font-weight: 700; border-color: var(--sez); }
+
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 32px 22px; padding: 28px var(--margine) 60px; align-items: start; }
+.voce { text-decoration: none; display: block; min-width: 0; }
+.voce b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 10px; line-height: 1.25; font-weight: 600; }
+.voce span { display: block; color: var(--tenue); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voce:hover b { text-decoration: underline; text-decoration-color: var(--sez); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* copertina: sotto c'e' sempre una versione tipografica, sopra l'immagine quando arriva */
+.cop { position: relative; overflow: hidden; background: var(--c); color: var(--t); aspect-ratio: 2 / 3; box-shadow: 0 1px 2px rgba(19,33,31,.3), 0 8px 18px -10px rgba(19,33,31,.5); }
+.cop.dischi { aspect-ratio: 1; }
+.cop > div { position: absolute; inset: 0; padding: 9%; display: flex; flex-direction: column; justify-content: space-between; line-height: 1.08; }
+.cop strong { font-weight: 800; font-stretch: 80%; font-size: 1.22rem; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.cop.dischi strong { -webkit-line-clamp: 4; }
+.cop em { font-style: normal; font-size: .84rem; font-stretch: 85%; }
+.cop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vuoto { padding: 60px var(--margine); font-size: 1.1rem; }
+
+/* ---------- scheda ---------- */
+.indietro { display: inline-block; margin: 22px var(--margine) 0; color: var(--sez); font-weight: 600; text-underline-offset: 4px; }
+.scheda { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); padding: 22px var(--margine) 40px; align-items: start; }
+.scheda .cop strong { font-size: 2rem; }
+.scheda .cop em { font-size: 1.1rem; }
+.lato { position: sticky; top: 22px; }
+.scheda h1 { margin: 0; font-weight: 800; font-stretch: 108%; font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.scheda .chi { margin: 10px 0 0; font-size: 1.3rem; }
+.scheda .chi a { color: var(--sez); text-underline-offset: 4px; }
+.dati { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 20px; margin: 24px 0 0; }
+.dati dt { color: var(--tenue); }
+.dati dd { margin: 0; overflow-wrap: anywhere; }
+.fuori { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 22px 0 0; }
+.fuori a { color: var(--sez); text-underline-offset: 4px; }
+.pulsante { background: var(--sez); color: #fff; border: 0; border-radius: 3px; padding: 12px 20px; font-weight: 700; cursor: pointer; }
+.pulsante:hover { filter: brightness(.88); }
+
+.parte { margin-top: 44px; max-width: 74ch; }
+.parte.larga { max-width: none; }
+.parte > h2 { margin: 0 0 14px; font-size: 1.5rem; font-weight: 800; font-stretch: 104%; line-height: 1.15; }
+.parte p { margin: 0 0 1em; }
+.parte h4 { margin: 1.4em 0 .4em; font-size: 1rem; }
+.fonte { color: var(--tenue); font-size: .86rem; }
+.attesa { color: var(--tenue); }
+.parte details { border-top: 1px solid var(--filo); }
+.parte details:last-of-type { border-bottom: 1px solid var(--filo); margin-bottom: 1em; }
+.parte summary { cursor: pointer; padding: 11px 0; font-weight: 600; }
+.parte summary:hover { color: var(--sez); }
+.ritratto { float: right; width: 120px; margin: 4px 0 12px 20px; }
+
+.brani { list-style: none; margin: 0; padding: 0; }
+.brani li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--filo); }
+.brani .n, .brani .d { color: var(--tenue); font-variant-numeric: tabular-nums; }
+.brani .titolo { font-weight: 700; display: block; padding-top: 18px; }
+.elenco { list-style: none; margin: 0; padding: 0; columns: 2 240px; column-gap: 32px; }
+.elenco li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--filo); }
+.elenco span { color: var(--tenue); }
+
+.volti { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 20px 16px; }
+.volti .foto { aspect-ratio: 4 / 5; background: var(--sez); color: #fff; display: grid; place-items: center; font-size: 2rem; font-weight: 800; overflow: hidden; }
+.volti .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.volti b { display: block; margin-top: 8px; line-height: 1.25; }
+.volti span { color: var(--tenue); font-size: .9rem; }
+
+.video { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+.video button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-size: .92rem; line-height: 1.3; }
+.video img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 7px; }
+.schermo { aspect-ratio: 16 / 9; max-width: 820px; margin: 0 0 20px; }
+.schermo iframe { width: 100%; height: 100%; border: 0; }
+.altri { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 20px 16px; align-items: start; }
+.altri .cop strong { font-size: .95rem; }
+.altri .voce b { font-size: .92rem; }
+
+@media (max-width: 760px) {
+  :root { --cm: 6px; }
+  .scaffale { grid-template-columns: minmax(0, 1fr); margin-top: 34px; }
+  .scaffale .cartello { padding-right: var(--margine); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .scaffale .cartello span { margin: 0; }
+  .ripiano { padding-left: var(--margine); }
+  .griglia { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 24px 14px; }
+  .voce b { font-size: .94rem; }
+  .cop strong { font-size: .98rem; }
+  .scheda { grid-template-columns: minmax(0, 1fr); }
+  .lato { position: static; max-width: 250px; }
+  .filtri .quanti { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .dorso { transition: none; } }
