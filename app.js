@@ -373,15 +373,19 @@
       html: (x) => `
         ${righe([['Editore', esc(x.e)], ['Anno', x.y], ['Pagine', x.p ? `circa ${x.p}` : ''], ['In casa da', mese(x.da)]])}
         ${x.w ? `<div class="fuori">${link(`https://openlibrary.org/works/${x.w}`, 'Open Library')}</div>` : ''}
-        ${parte('opera', 'Il libro', inAttesa)}
+        ${parte('opera', 'Il libro', x.s ? paragrafi(x.s) : inAttesa)}
         ${parte('chi', "Chi l'ha scritto", inAttesa)}`,
       online: async (x, d, primo, vivo) => {
         biografia(primo, false, vivo);
         const [descr, voceLibro] = await Promise.all([
-          x.w ? conMemoria(`ol:${x.w}`, `https://openlibrary.org/works/${x.w}.json`, r => (r.description?.value || r.description || '').slice(0, 3000)).catch(() => '') : '',
+          x.w && !x.s ? conMemoria(`ol:${x.w}`, `https://openlibrary.org/works/${x.w}.json`, r => (r.description?.value || r.description || '').slice(0, 3000)).catch(() => '') : '',
           primo ? trovaOpera(x.t, primo, '', /romanzo|libro|saggio|raccolta|racconti|autobiograf|biografia|opera|novel|book|memoir|essay|poe/i, [], /(è|e'|is|was) (un|una|a|an|il|the)\b[^.]{0,60}\b(film|miniserie|serie televisiva|television series|album|singolo|videogioco)\b/i).catch(() => null) : null]);
         const wiki = voceLibro ? await voceIntera(voceLibro.lang, voceLibro.titolo, /^(note|notes|bibliografia|bibliography|collegamenti|external links|voci correlate|see also|altri progetti|references|further reading|edizioni)/i).catch(() => '') : '';
         if (!vivo()) return;
+        if (x.s) {      // "Il libro" mostra il riassunto della collezione; Wikipedia, se c'e', va in una parte sua
+          if (wiki) (el('p-chi') || el('p-opera')).insertAdjacentHTML('afterend', parte('approfondire', 'Per saperne di più', wiki));
+          return;
+        }
         const testo = descr.replace(/\r/g, '').split(/\n-{3,}|\(\[source|\[source|\n\*\*?Contains|\nContains:/i)[0].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
         riempi('opera', (wiki || (testo ? `${paragrafi(testo)}<p class="fonte">Descrizione da ${link(`https://openlibrary.org/works/${x.w}`, 'Open Library')}.</p>` : '')) ||
           '<p>Su Open Library e Wikipedia non ho trovato una descrizione di questo libro.</p>');
